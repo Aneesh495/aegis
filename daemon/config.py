@@ -21,6 +21,8 @@ class DaemonConfig:
     min_profit_usd: float = float(os.getenv("AEGIS_MIN_PROFIT_USD", "25.0"))
     min_profit_margin: float = float(os.getenv("AEGIS_MIN_PROFIT_MARGIN", "0.02")) # 2%
     max_gas_price_gwei: float = float(os.getenv("AEGIS_MAX_GAS_GWEI", "150.0"))
+    # Fallback ETH/USD used to price gas when the caller has no live quote.
+    eth_price_usd: float = float(os.getenv("AEGIS_ETH_PRICE_USD", "3000.0"))
     poll_interval_seconds: float = float(os.getenv("AEGIS_POLL_INTERVAL", "2.0"))
 
 DEFAULT_CONFIG = DaemonConfig()
