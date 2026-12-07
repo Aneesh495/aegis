@@ -38,8 +38,8 @@ class BatchAuctionSolver:
         # Sort candidate prices from all limit prices
         candidate_prices = sorted(list(set([o.limit_price for o in orders])))
 
-        best_price = 0.0
         best_volume = 0.0
+        best_prices: List[float] = []
 
         for p in candidate_prices:
             # Demand at price p: sum of all buys with limit_price >= p
@@ -50,13 +50,17 @@ class BatchAuctionSolver:
 
             if cleared_vol > best_volume:
                 best_volume = cleared_vol
-                best_price = p
+                best_prices = [p]
             elif cleared_vol == best_volume and cleared_vol > 0:
-                # Break ties towards median candidate price
-                best_price = (best_price + p) / 2.0
+                best_prices.append(p)
 
         if best_volume == 0.0:
             return None
+
+        # Break ties at the midpoint of the volume-maximizing price range.
+        # Every price in [min, max] clears the same volume, so the midpoint is
+        # fair to both sides regardless of how many candidates tie.
+        best_price = (min(best_prices) + max(best_prices)) / 2.0
 
         # Generate matched order pairs (greedy match between eligible buys and sells)
         eligible_buys = sorted([b for b in buys if b.limit_price >= best_price], key=lambda x: -x.limit_price)
